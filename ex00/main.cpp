@@ -42,6 +42,7 @@ bool	pars_line(const std::string line)
 	size_t	pos = line.find(",");
 	if (pos == std::string::npos)
 		return (false);
+
 	
 	std::string	data = line.substr(0, pos);
 	std::string btc = line.substr(pos + 1);
@@ -63,34 +64,77 @@ bool	pars_line(const std::string line)
 	std::string mounth = data.substr(data.find_first_of("-") + 1, data.size() - data.find_last_of("-") - 1);
 	std::string day = data.substr(data.find_last_of("-") + 1);
 
-	std::cout << year << " : " << mounth << " : " << day << std::endl;
+	// std::cout << year << " : " << mounth << " : " << day << std::endl;
 
 	if (year.size() != 4 || (2000 > std::atol(year.c_str())
 		|| 2026 < std::atol(year.c_str())))
 			return (false);
-		
-	if (mounth.size() <= 2 || 1 > std::atoll(mounth.c_str())
+	
+	if (mounth.size() == 0 || mounth.size() > 2 || 1 > std::atoll(mounth.c_str())
 		|| 12 < std::atoll(mounth.c_str()))
 			return (false);
 
-	if (day.size() <= 2 || 1 > std::atoll(day.c_str())
+	if (day.size() == 0 || day.size() > 2 || 1 > std::atoll(day.c_str())
 		|| 31 < std::atoll(day.c_str()))
 			return (false);
 
-	if (std::atoll(mounth.c_str()) == 2)
-	{
-		if (std::atoll(day.c_str()) > 29)
-			return (false);
-	}
+	// if (std::atoll(mounth.c_str()) == 2)
+	// {
+	// 	if (std::atoll(day.c_str()) > 29)
+	// 		return (false);
+	// }
 
-	if (std::atoll(btc.c_str()) < 0
-		|| std::atoll(btc.c_str()) > 1000)
-			return (false);
+	// if (std::atoll(btc.c_str()) < 0
+	// 	|| std::atoll(btc.c_str()) > 1000)
+	// 		return (false);
 
 
 	return (true);
 }
 
+
+bool	parceInput(std::string file, const BitcoinExchange& input)
+{
+	std::ifstream	in(file);
+	std::string		line, date, value;
+	size_t			pos;
+
+	std::getline(in, line);
+	{
+		if (line.find("|") == std::string::npos)
+			return (false);
+		if (line.substr(0, line.find("|") - 1) != "date")
+			return (false);
+		if (line.substr(line.find("|") + 2) != "value")
+			return (false);
+	}
+	while (std::getline(in, line))
+	{
+		pos = line.find_last_of("|");
+		if (pos == std::string::npos)
+		{
+			std::cerr << "ERROR: bad input ==> " << line << std::endl;
+			continue ;
+		}
+		date = line.substr(0, pos - 1);
+		value = line.substr(pos + 2);
+
+		// std::cout << date << " : " << value << std::endl;
+		if (std::atol(value.c_str()) < 0)
+		{
+			std::cerr << "ERROR: not a positive number." << std::endl;
+			continue ;
+		}
+		if (std::atol(value.c_str()) > 1000)
+		{
+			std::cerr << "ERROR: too large a number." << std::endl;
+			continue ;
+		}
+
+		input.getExchange(date, std::atof(value.c_str()));
+	}
+	return (true);
+}
 
 int main(int c, char *v[])
 {
@@ -102,14 +146,14 @@ int main(int c, char *v[])
 
 	std::string		input(v[1]);
 	
-	if (!parsing(input))
-		return (1);
+	// if (!parsing(input))
+	// 	return (1);
 
 	std::ifstream	file("./cpp_09/data.csv");
 
 	if (!file.is_open())
 	{
-		std::cerr << "ERROR : can't open this file !!!" << std::endl;
+		std::cerr << "ERROR : could not open database file 'data.csv' !!!" << std::endl;
 		return (1);
 	}
 
@@ -123,7 +167,25 @@ int main(int c, char *v[])
 	while (std::getline(file, input))
 	{
 		if (!pars_line(input))
+		{
+			std::cerr << "ERORR" << std::endl;
 			return (1);
+		}
 	}
+
+	file.clear();
+	file.seekg(0, std::ios::beg);
+
+	BitcoinExchange	btc(file);
+
+
+	// btc.check();
+
+	if (!parceInput(v[1], btc))
+	{
+		std::cerr << "ERROR: IIIIIIIII" << std::endl;
+		return (1);
+	}
+
 
 }

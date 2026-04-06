@@ -5,5 +5,22 @@
 # include <fstream>
 # include <string>
 # include <cstdlib>
+# include <map>
+
+
+class BitcoinExchange
+{
+	std::map<std::string, float>    input;
+	public:
+		BitcoinExchange(std::ifstream &file);
+		~BitcoinExchange();
+
+		void	getExchange(std::string date, float value) const;
+
+		// TEST
+		void    check();
+};
+
+
 
 #endif
