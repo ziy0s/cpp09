@@ -66,7 +66,7 @@ bool	pars_line(const std::string line)
 
 	// std::cout << year << " : " << mounth << " : " << day << std::endl;
 
-	if (year.size() != 4 || (2000 > std::atol(year.c_str())
+	if (year.size() != 4 || (2009 > std::atol(year.c_str())
 		|| 2026 < std::atol(year.c_str())))
 			return (false);
 	
@@ -78,11 +78,11 @@ bool	pars_line(const std::string line)
 		|| 31 < std::atoll(day.c_str()))
 			return (false);
 
-	// if (std::atoll(mounth.c_str()) == 2)
-	// {
-	// 	if (std::atoll(day.c_str()) > 29)
-	// 		return (false);
-	// }
+	if (std::atoll(mounth.c_str()) == 2)
+	{
+		if (std::atoll(day.c_str()) > 29)
+			return (false);
+	}
 
 	// if (std::atoll(btc.c_str()) < 0
 	// 	|| std::atoll(btc.c_str()) > 1000)
@@ -93,23 +93,110 @@ bool	pars_line(const std::string line)
 }
 
 
+bool	checkDateValue(std::string date, std::string value)
+{
+	if (std::count(date.begin(), date.end(), '-') != 2)
+	{
+		std::cerr << "ERROR: something is wrong in date format!" << std::endl;
+		return (false);
+	}
+	if (std::count(value.begin(), value.end(), '.') != 1
+		&& std::count(value.begin(), value.end(), '.') != 0)
+		{
+			std::cerr << "ERROR: something is wrong in value format!" << std::endl;
+			return (false);
+		}
+	
+	size_t	pos_f = date.find_first_of("-");
+	size_t	pos_e = date.find_last_of("-");
+	
+	std::string	year = date.substr(0, pos_f);
+	std::string	mounth = date.substr(pos_f + 1 , pos_e - pos_f - 1);
+	std::string	day = date.substr(pos_e + 1);
+
+	if (year.size() != 4 || (2009 > std::atol(year.c_str())
+		|| 2026 < std::atol(year.c_str())))
+	{
+		std::cerr << "ERROR: something is wrong in year format!" << std::endl;
+		return (false);
+	}
+	if (mounth.size() == 0 || mounth.size() > 2 || 1 > std::atoll(mounth.c_str())
+		|| 12 < std::atoll(mounth.c_str()))
+	{
+		std::cerr << "ERROR: something is wrong in mounth format!" << std::endl;
+		return (false);
+	}
+
+	if (day.size() == 0 || day.size() > 2 || 1 > std::atoll(day.c_str())
+		|| 31 < std::atoll(day.c_str()))
+	{
+		std::cerr << "ERROR: something is wrong in day format!" << std::endl;
+		return (false);
+	}
+
+	if (std::atoll(mounth.c_str()) == 2)
+	{
+		if (std::atoll(day.c_str()) > 29)
+		{
+			std::cerr << "ERROR: February day contain 1 to 29 as max value!" << std::endl;
+			return (false);
+		}
+	}
+
+	if (std::atol(year.c_str()) == 2009 && std::atol(mounth.c_str()))
+
+	if (!((std::atol(year.c_str()) % 4 == 0 && std::atol(year.c_str()) % 100 != 0)
+		|| (std::atol(year.c_str()) % 400 == 0)))
+	{
+		if (std::atol(mounth.c_str()) == 2)
+		{
+			if (std::atoll(day.c_str()) > 28)
+			{
+				std::cerr << "ERROR: " << year << " is not Leap years!" << std::endl;
+				return (false);
+			}
+		}
+	}
+	return (true);
+}
+
 bool	parceInput(std::string file, const BitcoinExchange& input)
 {
 	std::ifstream	in(file);
 	std::string		line, date, value;
 	size_t			pos;
 
+	if (!in.is_open())
+	{
+		std::cerr << "ERROR: can't open input file!" << std::endl;
+		return (false);
+	}
+
 	std::getline(in, line);
 	{
 		if (line.find("|") == std::string::npos)
+		{
+			std::cerr << "ERROR: something is wrong in your input file" << std::endl;
 			return (false);
+		}
 		if (line.substr(0, line.find("|") - 1) != "date")
+		{
+			std::cerr << "ERROR: something is wrong in your input file" << std::endl;
 			return (false);
+		}
 		if (line.substr(line.find("|") + 2) != "value")
+		{
+			std::cerr << "ERROR: something is wrong in your input file" << std::endl;
 			return (false);
+		}
 	}
 	while (std::getline(in, line))
 	{
+		if (line.empty())
+		{
+			std::cerr << "ERROR: empty line !" << line << std::endl;
+			continue ;
+		}
 		pos = line.find_last_of("|");
 		if (pos == std::string::npos)
 		{
@@ -119,7 +206,11 @@ bool	parceInput(std::string file, const BitcoinExchange& input)
 		date = line.substr(0, pos - 1);
 		value = line.substr(pos + 2);
 
-		// std::cout << date << " : " << value << std::endl;
+		if (!checkDateValue(date, value))
+		{
+			// std::cerr << "ERROR: something is wrong in this date or value!" << std::endl;
+			continue ;
+		}
 		if (std::atol(value.c_str()) < 0)
 		{
 			std::cerr << "ERROR: not a positive number." << std::endl;
@@ -182,10 +273,7 @@ int main(int c, char *v[])
 	// btc.check();
 
 	if (!parceInput(v[1], btc))
-	{
-		std::cerr << "ERROR: IIIIIIIII" << std::endl;
 		return (1);
-	}
 
 
 }

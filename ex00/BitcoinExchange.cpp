@@ -5,6 +5,7 @@ BitcoinExchange::BitcoinExchange(std::ifstream &file)
 	std::string	line;
 
 	std::getline(file, line);
+
 	while (std::getline(file, line))
 	{
 		if (line.find(",") == std::string::npos)
@@ -41,12 +42,15 @@ BitcoinExchange::~BitcoinExchange() {}
 
 void	BitcoinExchange::getExchange(std::string date, float value) const
 {
-	std::map<std::string, float>::const_iterator it;
 
-	for (it = input.begin(); it != input.end(); ++it)
+	std::map<std::string, float>::const_iterator cit = input.upper_bound(date);
+
+	if (cit != input.begin())
 	{
-		if ((*it).first == date)
-			std::cout << date << " => " << value << " = " <<
-				static_cast<float>(value * (*it).second) << std::endl;
+		--cit;
+		std::cout << date << " => " << value << " = " <<
+					// static_cast<float>(value * (*cit).second) << std::endl;
+					std::fixed << std::setprecision(2) << value * (*cit).second << std::endl;
 	}
+	
 }
