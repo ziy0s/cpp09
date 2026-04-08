@@ -21,6 +21,7 @@ class BitcoinExchange
 		void    check();
 };
 
+std::string	removeSpace(std::string date);
 
 
 #endif

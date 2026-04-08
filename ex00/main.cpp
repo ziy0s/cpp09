@@ -93,8 +93,11 @@ bool	pars_line(const std::string line)
 }
 
 
-bool	checkDateValue(std::string date, std::string value)
+bool	checkDateValue(std::string &date, std::string &value)
 {
+	date = removeSpace(date);
+	value = removeSpace(value);
+
 	if (std::count(date.begin(), date.end(), '-') != 2)
 	{
 		std::cerr << "ERROR: something is wrong in date format!" << std::endl;
@@ -143,7 +146,7 @@ bool	checkDateValue(std::string date, std::string value)
 		}
 	}
 
-	if (std::atol(year.c_str()) == 2009 && std::atol(mounth.c_str()))
+	// if (std::atol(year.c_str()) == 2009 && std::atol(mounth.c_str()))
 
 	if (!((std::atol(year.c_str()) % 4 == 0 && std::atol(year.c_str()) % 100 != 0)
 		|| (std::atol(year.c_str()) % 400 == 0)))
@@ -157,6 +160,16 @@ bool	checkDateValue(std::string date, std::string value)
 			}
 		}
 	}
+
+	for (size_t i = 0; i < value.size(); ++i)
+	{
+		if (!std::isdigit(value[i]) && value[i] != '.')
+		{
+			std::cerr << "ERROR: " << value << " is not valid!" << std::endl;
+			return (false);
+		}
+	}
+
 	return (true);
 }
 
@@ -207,16 +220,13 @@ bool	parceInput(std::string file, const BitcoinExchange& input)
 		value = line.substr(pos + 2);
 
 		if (!checkDateValue(date, value))
-		{
-			// std::cerr << "ERROR: something is wrong in this date or value!" << std::endl;
 			continue ;
-		}
 		if (std::atol(value.c_str()) < 0)
 		{
 			std::cerr << "ERROR: not a positive number." << std::endl;
 			continue ;
 		}
-		if (std::atol(value.c_str()) > 1000)
+		if (std::atof(value.c_str()) > 1000)
 		{
 			std::cerr << "ERROR: too large a number." << std::endl;
 			continue ;

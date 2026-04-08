@@ -50,7 +50,23 @@ void	BitcoinExchange::getExchange(std::string date, float value) const
 		--cit;
 		std::cout << date << " => " << value << " = " <<
 					// static_cast<float>(value * (*cit).second) << std::endl;
-					std::fixed << std::setprecision(2) << value * (*cit).second << std::endl;
+					std::fixed << std::setprecision(4) << value * (*cit).second << std::endl;
 	}
 	
+}
+
+
+std::string	removeSpace(std::string date)
+{
+	std::string	res;
+	int			check = 1;
+
+	for (size_t i = 0; i != date.size(); ++i)
+	{
+		if (std::isspace(date[i]) && check)
+			continue ;
+		else
+			res.push_back(date[i]);
+	}
+	return (res);
 }
