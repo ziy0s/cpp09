@@ -1,23 +1,5 @@
 #include "BitcoinExchange.hpp"
 
-
-// bool	parsing(const std::string file)
-// {
-// 	size_t			pos = file.find_last_of(".");
-
-// 	if (pos == std::string::npos)
-// 	{
-// 		std::cerr << "ERROR : file most be csv !!!" << std::endl;
-// 		return (false);
-// 	}
-// 	if (file.substr(pos + 1) != "csv")
-// 	{
-// 		std::cerr << "ERROR : file most be csv !!!" << std::endl;
-// 		return (false);
-// 	}
-// 	return (true);
-// }
-
 bool	pars_data(const std::string	line)
 {
 	int j = 0;
@@ -47,9 +29,6 @@ bool	pars_line(const std::string line)
 	std::string	data = line.substr(0, pos);
 	std::string btc = line.substr(pos + 1);
 
-	// std::cout << data << std::endl;
-	// std::cout << btc << std::endl;
-
 	int j = 0;
 
 	for (size_t i = 0; i < data.size(); ++i)
@@ -64,7 +43,6 @@ bool	pars_line(const std::string line)
 	std::string mounth = data.substr(data.find_first_of("-") + 1, data.size() - data.find_last_of("-") - 1);
 	std::string day = data.substr(data.find_last_of("-") + 1);
 
-	// std::cout << year << " : " << mounth << " : " << day << std::endl;
 
 	if (year.size() != 4 || (2009 > std::atol(year.c_str())
 		|| 2026 < std::atol(year.c_str())))
@@ -83,10 +61,6 @@ bool	pars_line(const std::string line)
 		if (std::atoll(day.c_str()) > 29)
 			return (false);
 	}
-
-	// if (std::atoll(btc.c_str()) < 0
-	// 	|| std::atoll(btc.c_str()) > 1000)
-	// 		return (false);
 
 
 	return (true);
@@ -146,8 +120,6 @@ bool	checkDateValue(std::string &date, std::string &value)
 		}
 	}
 
-	// if (std::atol(year.c_str()) == 2009 && std::atol(mounth.c_str()))
-
 	if (!((std::atol(year.c_str()) % 4 == 0 && std::atol(year.c_str()) % 100 != 0)
 		|| (std::atol(year.c_str()) % 400 == 0)))
 	{
@@ -161,6 +133,11 @@ bool	checkDateValue(std::string &date, std::string &value)
 		}
 	}
 
+	if (std::atol(value.c_str()) < 0)
+	{
+		std::cerr << "ERROR: not a positive number." << std::endl;
+		return (false);
+	}
 	for (size_t i = 0; i < value.size(); ++i)
 	{
 		if (!std::isdigit(value[i]) && value[i] != '.')
@@ -207,7 +184,7 @@ bool	parceInput(std::string file, const BitcoinExchange& input)
 	{
 		if (line.empty())
 		{
-			std::cerr << "ERROR: empty line !" << line << std::endl;
+			std::cerr << "ERROR: empty line !" << std::endl;
 			continue ;
 		}
 		pos = line.find_last_of("|");
@@ -246,9 +223,6 @@ int main(int c, char *v[])
 	}
 
 	std::string		input(v[1]);
-	
-	// if (!parsing(input))
-	// 	return (1);
 
 	std::ifstream	file("./cpp_09/data.csv");
 
@@ -280,7 +254,6 @@ int main(int c, char *v[])
 	BitcoinExchange	btc(file);
 
 
-	// btc.check();
 
 	if (!parceInput(v[1], btc))
 		return (1);

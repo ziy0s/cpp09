@@ -12,13 +12,17 @@ class BitcoinExchange
 {
 	std::map<std::string, float>    input;
 	public:
-		BitcoinExchange(std::ifstream &file);
+		BitcoinExchange();
+		BitcoinExchange(const BitcoinExchange& copy);
+		BitcoinExchange&	operator=(const BitcoinExchange& copy);
 		~BitcoinExchange();
+
+		BitcoinExchange(std::ifstream &file);
 
 		void	getExchange(std::string date, float value) const;
 
 		// TEST
-		void    check();
+		// void    check();
 };
 
 std::string	removeSpace(std::string date);

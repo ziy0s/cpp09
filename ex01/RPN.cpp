@@ -1,20 +1,15 @@
 # include "RPN.hpp"
 
-void	printVec(const std::vector<int> res)
+void	printStack(const std::stack<int> res)
 {
 	if (res.size() != 1)
 		throw ("ERROR: Invalid input");
-	std::vector<int>::const_iterator	cit;
-
-	for (cit = res.begin(); cit != res.end(); ++cit)
-	{
-		std::cout << *cit << std::endl;
-	}
+	std::cout << res.top() << std::endl;
 }
 
 void    startRPN(const std::string input)
 {
-	std::vector<int>    res;
+	std::stack<int>    res;
 	std::istringstream	iss(input);
 	std::string			val;
 
@@ -24,19 +19,19 @@ void    startRPN(const std::string input)
 			throw ("ERROR: You most split numbers / operations by spaces!");
 		if (val.length() == 1 && std::isdigit(val[0]))
 		{
-			res.push_back(val[0] - '0');
+			res.push(val[0] - '0');
 		}
 		else if (val == "+" || val == "-"
 			|| val == "/" || val == "*")
 		{
 			if (res.empty())
 				throw ("ERROR: Invalid input");
-			int	n1 = res.back();
-			res.pop_back();
+			int	n1 = res.top();
+			res.pop();
 			if (res.empty())
 				throw ("ERROR: Invalid input");
-			int	n2 = res.back();
-			res.pop_back();
+			int	n2 = res.top();
+			res.pop();
 			int	sum;
 			if (val == "+")
 				sum = n2 + n1;
@@ -50,8 +45,8 @@ void    startRPN(const std::string input)
 			}
 			else if (val == "*")
 				sum = n2 * n1;
-			res.push_back(sum);
+			res.push(sum);
 		}
 	}
-	printVec(res);
+	printStack(res);
 }
